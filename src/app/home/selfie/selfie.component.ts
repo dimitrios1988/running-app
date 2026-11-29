@@ -5,6 +5,7 @@ import {
   Input,
   OnChanges,
   SimpleChanges,
+  ChangeDetectionStrategy,
 } from '@angular/core';
 import { IonIcon, ModalController } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
@@ -18,6 +19,7 @@ import { CachedSrcDirective } from '../../shared/cache/cached-src.directive';
   templateUrl: './selfie.component.html',
   styleUrls: ['./selfie.component.scss'],
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [IonIcon, CachedSrcDirective],
 })
 export class SelfieComponent implements OnChanges {

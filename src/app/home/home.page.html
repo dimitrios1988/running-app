@@ -9,11 +9,11 @@
   >
     <!-- Centered main image if no secondary image -->
     @if ( (headerElementModel?.secondaryImage?.trim() === '' ||
-    headerElementModel?.secondaryImage === null) &&
+    $safeNavigationMigration(headerElementModel?.secondaryImage) === null) &&
     headerElementModel?.mainImagePosition === 'center' ) {
     <div class="center-header-image">
       <img
-        [appCachedSrc]="headerElementModel?.mainImage"
+        [appCachedSrc]="$safeNavigationMigration(headerElementModel?.mainImage)"
         alt=""
         class="main-image"
         loading="lazy"
@@ -21,7 +21,7 @@
     </div>
     } @else { @if (headerElementModel?.mainImage?.trim()) {
     <img
-      [appCachedSrc]="headerElementModel?.mainImage"
+      [appCachedSrc]="$safeNavigationMigration(headerElementModel?.mainImage)"
       alt=""
       class="main-image"
       [slot]="
@@ -35,7 +35,7 @@
     />
     } @if (headerElementModel?.secondaryImage?.trim()) {
     <img
-      [appCachedSrc]="headerElementModel?.secondaryImage"
+      [appCachedSrc]="$safeNavigationMigration(headerElementModel?.secondaryImage)"
       alt=""
       class="secondary-image"
       slot="secondary"

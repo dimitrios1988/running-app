@@ -6,7 +6,9 @@
 >
   @if(trackingElementModel?.backgroundImage){
   <img
-    [appCachedSrc]="trackingElementModel?.backgroundImage"
+    [appCachedSrc]="
+      $safeNavigationMigration(trackingElementModel?.backgroundImage)
+    "
     alt=""
     class="background-image"
   />
@@ -17,10 +19,10 @@
     <div class="icon-column" aria-hidden="true">
       @if(trackingElementModel?.icon){
       <img
-        [appCachedSrc]="trackingElementModel?.icon"
+        [appCachedSrc]="$safeNavigationMigration(trackingElementModel?.icon)"
         width="32"
         height="32"
-        [alt]="trackingElementModel?.title"
+        [alt]="$safeNavigationMigration(trackingElementModel?.title)"
       />
       }
     </div>

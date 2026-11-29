@@ -1,4 +1,4 @@
-import { Component, signal } from '@angular/core';
+import { Component, signal, ChangeDetectionStrategy } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CachedSrcDirective } from './cached-src.directive';
 import { ImageCacheService } from './image-cache.service';
@@ -33,6 +33,7 @@ class ControllableImageCache {
 @Component({
   standalone: true,
   imports: [CachedSrcDirective],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `<img [appCachedSrc]="url()" (cachedSrcError)="errors = errors + 1" />`,
 })
 class HostComponent {

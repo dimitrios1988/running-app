@@ -1,6 +1,10 @@
 import { signal, WritableSignal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { provideHttpClient, withInterceptors } from '@angular/common/http';
+import {
+  provideHttpClient,
+  withInterceptors,
+  withXhr,
+} from '@angular/common/http';
 import {
   HttpTestingController,
   provideHttpClientTesting,
@@ -84,6 +88,7 @@ describe('MyRaceService', () => {
     TestBed.configureTestingModule({
       providers: [
         provideHttpClient(
+          withXhr(),
           withInterceptors([
             (req, next) =>
               swallowPost && req.method === 'POST' ? EMPTY : next(req),

@@ -1,4 +1,9 @@
-import { Component, EnvironmentInjector, inject } from '@angular/core';
+import {
+  Component,
+  EnvironmentInjector,
+  inject,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import {
   IonTabs,
   IonTabBar,
@@ -21,6 +26,7 @@ import { FeatureFlagsService } from '../client/feature-flags.service';
   selector: 'app-tabs',
   templateUrl: 'tabs.page.html',
   styleUrls: ['tabs.page.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [IonTabs, IonTabBar, IonTabButton, IonIcon, IonLabel, TranslatePipe],
 })
 export class TabsPage {

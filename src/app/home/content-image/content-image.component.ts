@@ -1,4 +1,9 @@
-import { Component, Input, OnInit } from '@angular/core';
+import {
+  Component,
+  Input,
+  OnInit,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { ContentImageElementModel } from '../../shared/page.element/page.element.model';
 import { Browser } from '@capacitor/browser';
 import { CachedSrcDirective } from '../../shared/cache/cached-src.directive';
@@ -8,6 +13,7 @@ import { CachedSrcDirective } from '../../shared/cache/cached-src.directive';
   templateUrl: './content-image.component.html',
   styleUrls: ['./content-image.component.scss'],
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [CachedSrcDirective],
 })
 export class ContentImageComponent implements OnInit {

@@ -6,6 +6,7 @@ import {
   OnDestroy,
   OnInit,
   signal,
+  ChangeDetectionStrategy,
 } from '@angular/core';
 import { Subscription } from 'rxjs';
 import {
@@ -38,6 +39,7 @@ import { IBibTemplate } from './bib-template.interface';
   templateUrl: './bib-template-picker.component.html',
   styleUrls: ['./bib-template-picker.component.scss'],
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     IonHeader,
     IonToolbar,

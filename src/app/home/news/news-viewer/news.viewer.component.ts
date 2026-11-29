@@ -5,6 +5,7 @@ import {
   OnDestroy,
   OnInit,
   signal,
+  ChangeDetectionStrategy,
 } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import {
@@ -32,6 +33,7 @@ import { CachedSrcDirective } from '../../../shared/cache/cached-src.directive';
   templateUrl: './news.viewer.component.html',
   styleUrls: ['./news.viewer.component.scss'],
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     IonTitle,
     IonBackButton,

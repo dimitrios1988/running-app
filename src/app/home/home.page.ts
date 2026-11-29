@@ -5,6 +5,7 @@ import {
   OnDestroy,
   ViewChild,
   ElementRef,
+  ChangeDetectionStrategy,
 } from '@angular/core';
 import {
   IonButtons,
@@ -49,6 +50,7 @@ import { CachedSrcDirective } from '../shared/cache/cached-src.directive';
     CachedSrcDirective,
   ],
   templateUrl: './home.page.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./home.page.scss'],
 })
 export class HomePage implements OnDestroy {

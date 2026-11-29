@@ -35,11 +35,13 @@
   <div class="notification-container">
     <h2>{{ notification()?.title }}</h2>
     <p class="notification-date">
-      {{ notification()?.publishedAt | date : "medium" }}
+      {{
+        $safeNavigationMigration(notification()?.publishedAt) | date : "medium"
+      }}
     </p>
     <div
       class="notification-content app-prose"
-      [innerHTML]="notification()?.message"
+      [innerHTML]="$safeNavigationMigration(notification()?.message)"
     ></div>
   </div>
   } @else {
