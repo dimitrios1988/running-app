@@ -6,3 +6,28 @@ include ':capacitor-cordova-android-plugins'
 project(':capacitor-cordova-android-plugins').projectDir = new File('./capacitor-cordova-android-plugins/')
 
 apply from: 'capacitor.settings.gradle'
+
+// @capacitor-community/screen-brightness 8.0.0 calls
+// getDefaultProguardFile('proguard-android.txt'), which AGP 9 rejects
+// (https://github.com/capacitor-community/screen-brightness/issues/38).
+// Gradle builds that one module from a copy of its build.gradle with the call
+// switched to proguard-android-optimize.txt. The copy is regenerated from the
+// installed plugin on every build, and once a release fixes the call this
+// block does nothing and can be deleted. The plugin has minifyEnabled false
+// and no consumer rules, so the app's R8 output does not change.
+def screenBrightness = findProject(':capacitor-community-screen-brightness')
+if (screenBrightness != null) {
+    def original = new File(screenBrightness.projectDir, 'build.gradle')
+    def rejected = "getDefaultProguardFile('proguard-android.txt')"
+    def text = original.isFile() ? original.getText('UTF-8') : ''
+    if (text.contains(rejected)) {
+        def patched = new File(rootDir, 'build/patched-plugins/screen-brightness.build.gradle')
+        def fixed = text.replace(rejected, "getDefaultProguardFile('proguard-android-optimize.txt')")
+        if (!patched.isFile() || patched.getText('UTF-8') != fixed) {
+            patched.parentFile.mkdirs()
+            patched.setText(fixed, 'UTF-8')
+        }
+        screenBrightness.buildFileName =
+            screenBrightness.projectDir.toPath().relativize(patched.toPath()).toString()
+    }
+}
