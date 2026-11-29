@@ -21,7 +21,7 @@ import {
   IonCardSubtitle,
   IonNote,
   IonIcon,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 import { TranslatePipe } from '@ngx-translate/core';
 import { Router } from '@angular/router';
 import { NewsService } from '../news.service';

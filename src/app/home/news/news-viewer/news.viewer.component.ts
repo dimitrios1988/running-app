@@ -17,7 +17,7 @@ import {
   IonTitle,
   IonSpinner,
   IonIcon,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 import { addIcons } from 'ionicons';
 import { alertCircleOutline } from 'ionicons/icons';
 import { NewsService } from '../news.service';

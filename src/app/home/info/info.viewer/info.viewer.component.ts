@@ -14,7 +14,7 @@ import {
   IonContent,
   IonBackButton,
   IonButtons,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { IInfoViewer } from './info.viewer.interface';

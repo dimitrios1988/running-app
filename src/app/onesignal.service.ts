@@ -1,7 +1,7 @@
 import { computed, effect, inject, Injectable, Injector } from '@angular/core';
 import { Capacitor } from '@capacitor/core';
 import OneSignal, { NotificationClickEvent } from '@onesignal/capacitor-plugin';
-import { AlertController } from '@ionic/angular/standalone';
+import { AlertController } from '@ionic/angular';
 import { TranslateService } from '@ngx-translate/core';
 import { ONESIGNAL } from './secrets';
 import { SettingsService } from './settings/settings.service';

@@ -6,7 +6,7 @@ import {
   HostBinding,
   ChangeDetectionStrategy,
 } from '@angular/core';
-import { IonIcon } from '@ionic/angular/standalone';
+import { IonIcon } from '@ionic/angular';
 import { hexToRgb } from '../../shared/color.utils';
 import { TrackingElementModel } from '../../shared/page.element/page.element.model';
 import { addIcons } from 'ionicons';

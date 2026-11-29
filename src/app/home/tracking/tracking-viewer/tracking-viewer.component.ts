@@ -13,7 +13,7 @@ import {
   IonContent,
   IonButtons,
   IonBackButton,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 import { TranslatePipe } from '@ngx-translate/core';
 import { HomeService } from '../../home.service';
 

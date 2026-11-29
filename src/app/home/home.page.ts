@@ -16,7 +16,7 @@ import {
   IonContent,
   IonRefresher,
   IonRefresherContent,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 import { addIcons } from 'ionicons';
 import { chevronDownCircleOutline, settingsOutline } from 'ionicons/icons';
 import { PageElementComponent } from '../shared/page.element/page.element.component';

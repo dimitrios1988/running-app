@@ -8,7 +8,7 @@ import {
 } from '@angular/core';
 import { LinkElementModel } from '../../shared/page.element/page.element.model';
 import { Browser } from '@capacitor/browser';
-import { IonIcon } from '@ionic/angular/standalone';
+import { IonIcon } from '@ionic/angular';
 import { addIcons } from 'ionicons';
 import { chevronForwardOutline } from 'ionicons/icons';
 import { hexToRgb } from '../../shared/color.utils';
