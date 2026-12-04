@@ -27,6 +27,7 @@ export class NotificationsService {
   private backgroundRefreshSub: Subscription = Subscription.EMPTY;
   private readonly toastService = inject(ToastService);
   private readonly translateService = inject(TranslateService);
+  private readonly settingsService = inject(SettingsService);
   private readonly notificationsApi = new URL(
     `/api/${AUTH_CREDENTIALS.app_name}/notifications/v1`,
     AUTH_CREDENTIALS.app_url,
@@ -34,7 +35,7 @@ export class NotificationsService {
   private readonly http = inject(HttpClient);
   private readonly myRaceService = inject(MyRaceService);
   public readonly notifications$ = this._notifications.asReadonly();
-  constructor(private settingsService: SettingsService) {
+  constructor() {
     effect(() => {
       const language = this.settingsService.selectedLanguage$();
       const eventId = this.myRaceService.runner$()?.event.id;
