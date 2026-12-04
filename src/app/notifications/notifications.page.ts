@@ -1,10 +1,11 @@
 import {
   Component,
+  computed,
   effect,
   inject,
   OnDestroy,
+  signal,
   ViewChild,
-  ChangeDetectionStrategy,
 } from '@angular/core';
 import {
   IonHeader,
@@ -45,7 +46,6 @@ import { SettingsService } from '../settings/settings.service';
   selector: 'app-notifications',
   templateUrl: 'notifications.page.html',
   styleUrls: ['notifications.page.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     IonNote,
     IonList,
@@ -68,7 +68,6 @@ import { SettingsService } from '../settings/settings.service';
 export class NotificationsPage implements OnDestroy {
   @ViewChild(CdkVirtualScrollViewport) viewport?: CdkVirtualScrollViewport;
 
-  notifications?: INotification[];
   private atTop = true;
   private settingsService = inject(SettingsService);
   private myRaceService = inject(MyRaceService);
@@ -77,24 +76,31 @@ export class NotificationsPage implements OnDestroy {
   private notificationSub$?: Subscription;
   private router: Router = inject(Router);
 
+  /** Set by this page's first load; until then the skeleton shows. */
+  private readonly loaded = signal(false);
+
+  /**
+   * The service's store, which already carries read state and which
+   * markAsRead() and a tapped push update. undefined until the first load:
+   * the store starts as [], which would otherwise flash the empty state.
+   */
+  readonly notifications = computed(() =>
+    this.loaded() ? this.notificationsService.notifications$() : undefined,
+  );
+
   constructor() {
     addIcons({
       chevronDownCircleOutline,
       chevronForwardOutline,
       notificationsOutline,
     });
+    // Re-measured per change rather than once: the cached copy paints first
+    // and the viewport must size itself against it, not wait for the
+    // revalidation behind it. (The service's own effect reloads the list
+    // when the language or the runner changes.)
     effect(() => {
-      const language = this.settingsService.selectedLanguage$();
-      const eventId = this.myRaceService.runner$()?.event.id;
-      if (language) {
-        this.notificationSub$?.unsubscribe();
-        this.notificationSub$ = this.notificationsService
-          .getNotifications(language, eventId)
-          .subscribe((data: INotification[]) => {
-            this.notifications = new Array(...data);
-            this.checkViewportSize();
-          });
-      }
+      this.notifications();
+      this.checkViewportSize();
     });
   }
 
@@ -118,15 +124,8 @@ export class NotificationsPage implements OnDestroy {
         this.myRaceService.runner$()?.event?.id,
         forceRefresh,
       )
-      .pipe(
-        tap((data: INotification[]) => {
-          this.notifications = new Array(...data);
-          // Measured per emission rather than in `finalize`: the cached copy
-          // paints first and the viewport must size itself against it, not wait
-          // for the revalidation behind it.
-          this.checkViewportSize();
-        }),
-      );
+      // The service has put this list in its store by the time it emits.
+      .pipe(tap(() => this.loaded.set(true)));
   }
 
   private checkViewportSize() {

@@ -6,6 +6,8 @@ import {
   tap,
   catchError,
   throwError,
+  switchMap,
+  from,
 } from 'rxjs';
 import { INotification } from './notification.interface';
 import { HttpClient } from '@angular/common/http';
@@ -115,16 +117,22 @@ export class NotificationsService {
           };
         });
       }),
-      tap((notifications) => {
-        this.getReadNotifications().then((readIds) => {
-          notifications.forEach((notification) => {
-            if (readIds.includes(notification.id)) {
-              notification.isRead = true;
-            }
-          });
-          this._notifications.set(notifications);
-        });
-      }),
+      // Read state comes from Preferences. Apply it before anyone sees the
+      // list, as new objects: an OnPush view only re-renders for new
+      // references, so flipping isRead on objects already emitted would leave
+      // their unread dots on screen.
+      switchMap((notifications) =>
+        from(this.getReadNotifications()).pipe(
+          map((readIds) =>
+            notifications.map((notification) =>
+              readIds.includes(notification.id)
+                ? { ...notification, isRead: true }
+                : notification,
+            ),
+          ),
+        ),
+      ),
+      tap((notifications) => this._notifications.set(notifications)),
     );
   }
 

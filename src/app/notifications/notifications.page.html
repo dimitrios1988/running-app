@@ -19,16 +19,16 @@
     orientation="vertical"
     (scrolledIndexChange)="onScroll()"
   >
-    @if (notifications === undefined) {
+    @if (notifications() === undefined) {
     <!-- first load: skeletons rather than a flash of the empty state -->
     <div class="notifications-skeleton-wrapper" aria-hidden="true">
       @for (i of [1, 2, 3, 4, 5]; track i) {
       <div class="app-skeleton notifications-skeleton-row"></div>
       }
     </div>
-    } @else if (notifications && notifications.length > 0) {
+    } @else if (notifications()?.length) {
     <ion-list lines="full">
-      @for (notification of notifications; track notification) {
+      @for (notification of notifications(); track notification) {
       <ion-item
         [button]="true"
         class="notifications-item"
