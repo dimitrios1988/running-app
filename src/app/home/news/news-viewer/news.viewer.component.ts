@@ -1,11 +1,10 @@
 import {
   Component,
   inject,
-  effect,
+  computed,
   OnDestroy,
   OnInit,
   signal,
-  ChangeDetectionStrategy,
 } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import {
@@ -33,7 +32,6 @@ import { CachedSrcDirective } from '../../../shared/cache/cached-src.directive';
   templateUrl: './news.viewer.component.html',
   styleUrls: ['./news.viewer.component.scss'],
   standalone: true,
-  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     IonTitle,
     IonBackButton,
@@ -55,21 +53,20 @@ export class NewsViewerComponent implements OnInit, OnDestroy {
   private sanitizer = inject(DomSanitizer);
   public readonly loading = signal(true);
   public readonly error = signal<string | null>(null);
-  news: (INews & { safeContent: SafeHtml }) | null = null;
-
-  constructor() {
-    addIcons({ alertCircleOutline });
-    effect(() => {
-      const news = this.newsService.news$();
-      if (news) {
-        this.news = {
+  readonly news = computed<(INews & { safeContent: SafeHtml }) | null>(() => {
+    const news = this.newsService.news$();
+    return news
+      ? {
           ...news,
           safeContent: this.sanitizer.bypassSecurityTrustHtml(
             news.content ?? '',
           ),
-        };
-      }
-    });
+        }
+      : null;
+  });
+
+  constructor() {
+    addIcons({ alertCircleOutline });
   }
 
   ngOnInit(): void {

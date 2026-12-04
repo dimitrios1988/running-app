@@ -6,7 +6,7 @@
     } @else if (error()) {
       <ion-title>{{ "NEWS_VIEWER.ERROR" | translate }}</ion-title>
     } @else {
-      <ion-title>{{ news?.title }}</ion-title>
+      <ion-title>{{ news()?.title }}</ion-title>
     }
   </ion-toolbar>
 </ion-header>
@@ -27,21 +27,21 @@
         {{ "NEWS_VIEWER.ERROR_LOADING" | translate }}
       </p>
     </div>
-  } @else if (news) {
-    @if (news.featuredImageUrl) {
+  } @else if (news(); as article) {
+    @if (article.featuredImageUrl) {
       <div class="news-featured-image-container app-media">
         <img
           class="news-featured-image"
-          [appCachedSrc]="news.featuredImageUrl"
+          [appCachedSrc]="article.featuredImageUrl"
           alt=""
           loading="lazy"
         />
       </div>
     }
-    <h2 class="news-viewer-title">{{ news.title }}</h2>
+    <h2 class="news-viewer-title">{{ article.title }}</h2>
     <div
       class="news-viewer-content app-prose"
-      [innerHTML]="news.safeContent"
+      [innerHTML]="article.safeContent"
     ></div>
   }
 </ion-content>
