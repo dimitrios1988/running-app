@@ -37,15 +37,15 @@
       #flipRoot
       class="bib-flip"
       [class.app-flip]="canFlip()"
-      [class.is-flipped]="qrFlipped"
+      [class.is-flipped]="qrFlipped()"
     >
       <div [class.app-flip-inner]="canFlip()">
         <section
           class="bib-hero"
           [class.app-flip-face]="canFlip()"
           [class.app-flip-front]="canFlip()"
-          [attr.inert]="qrFlipped ? '' : null"
-          [attr.aria-hidden]="qrFlipped ? 'true' : null"
+          [attr.inert]="qrFlipped() ? '' : null"
+          [attr.aria-hidden]="qrFlipped() ? 'true' : null"
           (click)="onCardTap()"
         >
           @if (info.lp_runner?.isPrinted) {
@@ -83,8 +83,8 @@
         @if (canFlip()) {
         <div
           class="bib-hero app-flip-face app-flip-back"
-          [attr.inert]="qrFlipped ? null : ''"
-          [attr.aria-hidden]="qrFlipped ? null : 'true'"
+          [attr.inert]="qrFlipped() ? null : ''"
+          [attr.aria-hidden]="qrFlipped() ? null : 'true'"
           (click)="onCardTap()"
         >
           <!-- stopPropagation so tapping the code itself does not flip it away
@@ -94,7 +94,7 @@
             aria-live="polite"
             (click)="$event.stopPropagation()"
           >
-            @if (!qrError) {
+            @if (!qrError()) {
             <!-- the img must stay in the DOM whenever it could load, with the
                  spinner overlaid: hiding it behind the spinner would mean
                  (load) never fires and the spinner never clears -->
@@ -107,13 +107,13 @@
               (load)="onQrLoad()"
               (error)="onQrLoadError()"
             />
-            } @if (qrLoading && !qrError) {
+            } @if (qrLoading() && !qrError()) {
             <ion-spinner
               name="crescent"
               role="status"
               [attr.aria-label]="'MY_RACE.QR_LOADING' | translate"
             ></ion-spinner>
-            } @if (qrError) {
+            } @if (qrError()) {
             <div class="bib-qr-error">
               <ion-icon name="alert-circle" aria-hidden="true"></ion-icon>
               <span>{{ "MY_RACE.QR_ERROR" | translate }}</span>

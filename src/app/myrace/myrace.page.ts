@@ -1,13 +1,12 @@
 import {
   Component,
   computed,
-  effect,
   inject,
   OnDestroy,
   ElementRef,
+  linkedSignal,
   signal,
   viewChild,
-  ChangeDetectionStrategy,
 } from '@angular/core';
 import { finalize, Subscription } from 'rxjs';
 import { CommonModule } from '@angular/common';
@@ -56,7 +55,6 @@ import { qrSvgDataUrl } from './qr-svg';
   templateUrl: './myrace.page.html',
   styleUrls: ['./myrace.page.scss'],
   standalone: true,
-  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     IonRefresherContent,
     IonRefresher,
@@ -146,9 +144,12 @@ export class MyracePage implements OnDestroy {
   });
 
   // ---- QR flip state -------------------------------------------------------
-  qrFlipped = false;
-  qrLoading = false;
-  qrError = false;
+  readonly qrFlipped = signal(false);
+  // Reset only when the URL actually changes, so a no-op refresh never flashes
+  // the spinner. onQrLoad(), onQrLoadError() and retryQr() set them in between.
+  readonly qrLoading = linkedSignal(() => this.qrUrl() !== null);
+  // Nothing to draw -> render the error face.
+  readonly qrError = linkedSignal(() => this.qrUrl() === null);
 
   private readonly flipRoot = viewChild<ElementRef<HTMLElement>>('flipRoot');
   private readonly frontCta =
@@ -167,14 +168,6 @@ export class MyracePage implements OnDestroy {
       checkmarkCircle,
       colorPaletteOutline,
     });
-    // Runs only when the URL actually changes, so a no-op refresh never flashes
-    // the spinner. Angular destroys this effect with the component - it must
-    // never be destroyed by hand, or the reset stops happening.
-    effect(() => {
-      const url = this.qrUrl();
-      this.qrLoading = url !== null;
-      this.qrError = url === null; // nothing to draw -> render the error face
-    });
   }
 
   ngOnDestroy(): void {
@@ -186,7 +179,7 @@ export class MyracePage implements OnDestroy {
     // still be showing the QR on re-entry. Deliberately does NOT touch
     // qrLoading: the <img> is still in the DOM and already loaded, so it will
     // never fire `load` again and the spinner would stay up forever.
-    this.qrFlipped = false;
+    this.qrFlipped.set(false);
     this.loadRunnerInfo();
   }
 
@@ -229,8 +222,8 @@ export class MyracePage implements OnDestroy {
 
   async onCardTap(): Promise<void> {
     if (!this.canFlip()) return;
-    this.qrFlipped = !this.qrFlipped;
-    const brightness = this.qrFlipped ? 1.0 : -1.0;
+    this.qrFlipped.update((flipped) => !flipped);
+    const brightness = this.qrFlipped() ? 1.0 : -1.0;
     if (Capacitor.isNativePlatform()) {
       await ScreenBrightness.setBrightness({ brightness });
     }
@@ -238,12 +231,12 @@ export class MyracePage implements OnDestroy {
   }
 
   onQrLoad(): void {
-    this.qrLoading = false;
+    this.qrLoading.set(false);
   }
 
   onQrLoadError(): void {
-    this.qrLoading = false;
-    this.qrError = true;
+    this.qrLoading.set(false);
+    this.qrError.set(true);
   }
 
   retryQr(event: Event): void {
@@ -253,8 +246,8 @@ export class MyracePage implements OnDestroy {
     // Clearing qrError makes @if destroy and re-create the <img>, so the
     // browser loads it afresh. Re-assigning the same src string would not:
     // Angular skips the DOM write when the bound value is unchanged.
-    this.qrError = false;
-    this.qrLoading = true;
+    this.qrError.set(false);
+    this.qrLoading.set(true);
   }
 
   private moveFocusToVisibleFace(): void {
@@ -263,7 +256,7 @@ export class MyracePage implements OnDestroy {
     // <button> on tap, so touch users never get a stray focus ring.
     if (!root?.contains(document.activeElement)) return;
 
-    const target = this.qrFlipped ? this.backCta() : this.frontCta();
+    const target = this.qrFlipped() ? this.backCta() : this.frontCta();
     // Let change detection apply the inert swap before moving focus.
     setTimeout(() => target?.nativeElement.focus());
   }
