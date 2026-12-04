@@ -4,7 +4,6 @@ import {
   OnDestroy,
   OnInit,
   HostBinding,
-  ChangeDetectionStrategy,
 } from '@angular/core';
 import { CountdownTimerElementModel } from '../../shared/page.element/page.element.model';
 import { hexToCssFilter } from '../../../app/shared/color.utils';
@@ -25,7 +24,6 @@ interface TimeLeft {
   standalone: true,
   templateUrl: './countdowntimer.component.html',
   styleUrls: ['./countdowntimer.component.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [DatePipe, AsyncPipe, TranslatePipe],
 })
 export class CountdowntimerComponent implements OnInit, OnDestroy {

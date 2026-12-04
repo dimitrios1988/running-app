@@ -1,4 +1,4 @@
-import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
+import { Component, Input } from '@angular/core';
 import { TrackingComponent } from '../../home/tracking/tracking.component';
 import { NewsComponent } from '../../home/news/news.component';
 import { InfoComponent } from '../../home/info/info.component';
@@ -12,7 +12,6 @@ import { SelfieComponent } from '../../home/selfie/selfie.component';
   selector: 'app-page-element',
   templateUrl: './page.element.component.html',
   styleUrls: ['./page.element.component.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     TrackingComponent,
     NewsComponent,

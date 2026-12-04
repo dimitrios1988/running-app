@@ -1,4 +1,4 @@
-import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { AsyncPipe } from '@angular/common';
@@ -26,7 +26,6 @@ import { CachedSrcDirective } from '../../../shared/cache/cached-src.directive';
   templateUrl: './info.viewer.component.html',
   styleUrls: ['./info.viewer.component.scss'],
   standalone: true,
-  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     IonButtons,
     IonBackButton,

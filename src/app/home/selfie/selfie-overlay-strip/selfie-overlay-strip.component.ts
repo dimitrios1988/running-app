@@ -1,9 +1,4 @@
-import {
-  Component,
-  input,
-  output,
-  ChangeDetectionStrategy,
-} from '@angular/core';
+import { Component, input, output } from '@angular/core';
 import { IonIcon } from '@ionic/angular';
 import { TranslatePipe } from '@ngx-translate/core';
 import { addIcons } from 'ionicons';
@@ -27,7 +22,6 @@ export interface SelfieOverlayOption {
   templateUrl: './selfie-overlay-strip.component.html',
   styleUrls: ['./selfie-overlay-strip.component.scss'],
   standalone: true,
-  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [IonIcon, TranslatePipe],
 })
 export class SelfieOverlayStripComponent {

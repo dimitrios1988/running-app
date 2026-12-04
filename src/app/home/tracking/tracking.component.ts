@@ -4,7 +4,6 @@ import {
   OnChanges,
   SimpleChanges,
   HostBinding,
-  ChangeDetectionStrategy,
 } from '@angular/core';
 import { IonIcon } from '@ionic/angular';
 import { hexToRgb } from '../../shared/color.utils';
@@ -19,7 +18,6 @@ import { CachedSrcDirective } from '../../shared/cache/cached-src.directive';
   selector: 'app-tracking',
   templateUrl: './tracking.component.html',
   styleUrls: ['./tracking.component.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [IonIcon, CachedSrcDirective],
 })
 export class TrackingComponent implements OnChanges {

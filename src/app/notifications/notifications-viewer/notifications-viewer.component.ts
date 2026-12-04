@@ -1,10 +1,4 @@
-import {
-  Component,
-  OnInit,
-  OnDestroy,
-  inject,
-  ChangeDetectionStrategy,
-} from '@angular/core';
+import { Component, OnInit, OnDestroy, inject } from '@angular/core';
 import {
   IonHeader,
   IonToolbar,
@@ -33,7 +27,6 @@ import { TranslatePipe } from '@ngx-translate/core';
   templateUrl: './notifications-viewer.component.html',
   styleUrls: ['./notifications-viewer.component.scss'],
   standalone: true,
-  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     IonSpinner,
     IonIcon,
