@@ -77,7 +77,6 @@ export class NewsListComponent implements OnDestroy {
   private router = inject(Router);
   private newsService = inject(NewsService);
   readonly newsListItems = this.newsService.newsList$;
-  private readonly atTop = signal(true);
   private newsListItemsSub?: Subscription;
   private settingsService = inject(SettingsService);
 
@@ -119,16 +118,6 @@ export class NewsListComponent implements OnDestroy {
   }
   ngOnDestroy(): void {
     this.newsListItemsSub?.unsubscribe();
-  }
-
-  onScroll() {
-    if (!this.viewport) return;
-    const offset = this.viewport?.measureScrollOffset('top');
-    this.atTop.set(offset! <= 300);
-  }
-
-  isAtTop() {
-    return this.atTop();
   }
 
   doRefresh(event: IonRefresherCustomEvent<RefresherEventDetail>) {

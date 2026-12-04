@@ -13,11 +13,16 @@
       refreshingText="{{ 'NOTIFICATIONS.REFRESHING_TEXT' | translate }}"
     ></ion-refresher-content>
   </ion-refresher>
+  <!--
+    ion-content-scroll-host makes the refresher watch this viewport, so a pull
+    only refreshes when the list is at its top. Without it the refresher reads
+    ion-content's scroll position, which is always 0 here (scrollY is off), so
+    dragging back up a long list would start a refresh.
+  -->
   <cdk-virtual-scroll-viewport
-    class="scroll-viewport"
+    class="scroll-viewport ion-content-scroll-host"
     [itemSize]="115"
     orientation="vertical"
-    (scrolledIndexChange)="onScroll()"
   >
     @if (notifications() === undefined) {
     <!-- first load: skeletons rather than a flash of the empty state -->
