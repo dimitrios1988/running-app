@@ -1,4 +1,4 @@
-import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import {
   IonItem,
   IonList,
@@ -33,7 +33,6 @@ import { IonButton } from '@ionic/angular';
   templateUrl: './settings.component.html',
   styleUrls: ['./settings.component.scss'],
   standalone: true,
-  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     IonContent,
     IonBackButton,
@@ -58,7 +57,7 @@ export class SettingsComponent {
   private toastService = inject(ToastService);
   private translate = inject(TranslateService);
   private cache = inject(CacheStorageService);
-  clearingCache = false;
+  readonly clearingCache = signal(false);
   public appConfiguration = inject(AppConfigurationService).appConfiguration;
   currentLang = this.settingsService.selectedLanguage$;
   notificationsEnabled = this.settingsService.notificationsEnabled$;
@@ -73,17 +72,17 @@ export class SettingsComponent {
    * rather than merely stale.
    */
   async clearCache(): Promise<void> {
-    if (this.clearingCache) {
+    if (this.clearingCache()) {
       return;
     }
-    this.clearingCache = true;
+    this.clearingCache.set(true);
     try {
       await this.cache.clearAll();
       this.toastService.showSuccess(
         this.translate.instant('SETTINGS.CACHE_CLEARED'),
       );
     } finally {
-      this.clearingCache = false;
+      this.clearingCache.set(false);
     }
   }
 
