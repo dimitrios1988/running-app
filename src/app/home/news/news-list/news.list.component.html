@@ -21,21 +21,21 @@
     />
   </ion-refresher>
 
-  @if (isLoading) {
+  @if (isLoading()) {
     <!-- first load: skeletons rather than a flash of the empty state -->
     <div class="news-skeleton-wrapper" aria-hidden="true">
       @for (i of [1, 2, 3]; track i) {
         <div class="news-list-item app-skeleton"></div>
       }
     </div>
-  } @else if (newsListItems && newsListItems.length > 0) {
+  } @else if (newsListItems().length > 0) {
     <cdk-virtual-scroll-viewport
       class="scroll-viewport"
       itemSize="300"
       (scrolledIndexChange)="onScroll()"
     >
       <ion-card
-        *cdkVirtualFor="let item of newsListItems; trackBy: trackById"
+        *cdkVirtualFor="let item of newsListItems(); trackBy: trackById"
         class="news-list-item"
         [button]="true"
         (click)="openNewsItem(item)"

@@ -4,7 +4,7 @@ import {
   ViewChild,
   OnDestroy,
   effect,
-  ChangeDetectionStrategy,
+  signal,
 } from '@angular/core';
 import {
   IonHeader,
@@ -44,7 +44,6 @@ import { CachedBackgroundDirective } from '../../../shared/cache/cached-backgrou
   templateUrl: './news.list.component.html',
   styleUrls: ['./news.list.component.scss'],
   standalone: true,
-  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     IonHeader,
     IonContent,
@@ -68,24 +67,26 @@ import { CachedBackgroundDirective } from '../../../shared/cache/cached-backgrou
 })
 export class NewsListComponent implements OnDestroy {
   @ViewChild(CdkVirtualScrollViewport) viewport?: CdkVirtualScrollViewport;
-  newsListItems?: INewsListItem[];
   /*
    * Presentation-only flag: the service seeds its signal with [], so an empty
    * array cannot distinguish "still loading" from "genuinely no news". Without
    * this the empty state flashes on every cold open.
    */
-  isLoading = true;
+  readonly isLoading = signal(true);
 
   private router = inject(Router);
   private newsService = inject(NewsService);
-  private atTop = true;
+  readonly newsListItems = this.newsService.newsList$;
+  private readonly atTop = signal(true);
   private newsListItemsSub?: Subscription;
   private settingsService = inject(SettingsService);
 
   constructor() {
     addIcons({ chevronDownCircleOutline, newspaperOutline });
+    // The viewport measures itself against the rendered rows, so it has to
+    // re-measure whenever the list changes.
     effect(() => {
-      this.newsListItems = this.newsService.newsList$();
+      this.newsListItems();
       this.checkViewportSize();
     });
   }
@@ -95,14 +96,14 @@ export class NewsListComponent implements OnDestroy {
   }
 
   ionViewWillEnter(): void {
-    this.isLoading = !this.newsListItems?.length;
+    this.isLoading.set(!this.newsListItems().length);
     this.newsListItemsSub = this.newsService
       .getNewsItems(this.settingsService.selectedLanguage$()!)
       // First emission, not completion: the cached copy arrives before the
       // revalidation, and the skeletons should give way to it immediately.
       .subscribe({
-        next: () => (this.isLoading = false),
-        error: () => (this.isLoading = false),
+        next: () => this.isLoading.set(false),
+        error: () => this.isLoading.set(false),
       });
     this.checkViewportSize();
   }
@@ -123,11 +124,11 @@ export class NewsListComponent implements OnDestroy {
   onScroll() {
     if (!this.viewport) return;
     const offset = this.viewport?.measureScrollOffset('top');
-    this.atTop = offset! <= 300;
+    this.atTop.set(offset! <= 300);
   }
 
   isAtTop() {
-    return this.atTop;
+    return this.atTop();
   }
 
   doRefresh(event: IonRefresherCustomEvent<RefresherEventDetail>) {
