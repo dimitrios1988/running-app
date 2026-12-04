@@ -7,6 +7,7 @@ import {
   ElementRef,
   signal,
   viewChild,
+  ChangeDetectionStrategy,
 } from '@angular/core';
 import { finalize, Subscription } from 'rxjs';
 import { CommonModule } from '@angular/common';
@@ -27,7 +28,7 @@ import {
   IonNote,
   IonSpinner,
   ModalController,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 import { addIcons } from 'ionicons';
 import {
   chevronDownCircleOutline,
@@ -55,6 +56,7 @@ import { qrSvgDataUrl } from './qr-svg';
   templateUrl: './myrace.page.html',
   styleUrls: ['./myrace.page.scss'],
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     IonRefresherContent,
     IonRefresher,

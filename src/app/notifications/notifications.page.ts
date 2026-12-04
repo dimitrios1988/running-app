@@ -1,4 +1,11 @@
-import { Component, effect, inject, OnDestroy, ViewChild } from '@angular/core';
+import {
+  Component,
+  effect,
+  inject,
+  OnDestroy,
+  ViewChild,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import {
   IonHeader,
   IonToolbar,
@@ -13,7 +20,7 @@ import {
   RefresherEventDetail,
   IonList,
   IonNote,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 import { TranslatePipe } from '@ngx-translate/core';
 import {
   CdkVirtualScrollViewport,
@@ -38,6 +45,7 @@ import { SettingsService } from '../settings/settings.service';
   selector: 'app-notifications',
   templateUrl: 'notifications.page.html',
   styleUrls: ['notifications.page.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     IonNote,
     IonList,

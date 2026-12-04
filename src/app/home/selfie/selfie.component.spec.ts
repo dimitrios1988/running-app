@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
-import { provideIonicAngular } from '@ionic/angular/standalone';
+import { provideIonicAngular } from '@ionic/angular';
 
 import { SelfieElementModel } from '../../shared/page.element/page.element.model';
 import { SelfieComponent } from './selfie.component';

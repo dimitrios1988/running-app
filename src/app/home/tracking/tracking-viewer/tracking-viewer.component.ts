@@ -4,6 +4,7 @@ import {
   OnInit,
   ViewChild,
   ElementRef,
+  ChangeDetectionStrategy,
 } from '@angular/core';
 import {
   IonHeader,
@@ -12,7 +13,7 @@ import {
   IonContent,
   IonButtons,
   IonBackButton,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 import { TranslatePipe } from '@ngx-translate/core';
 import { HomeService } from '../../home.service';
 
@@ -21,6 +22,7 @@ import { HomeService } from '../../home.service';
   templateUrl: './tracking-viewer.component.html',
   styleUrls: ['./tracking-viewer.component.scss'],
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     IonBackButton,
     IonButtons,

@@ -1,5 +1,12 @@
-import { Component, ElementRef, Input, OnInit, ViewChild } from '@angular/core';
-import { IonIcon } from '@ionic/angular/standalone';
+import {
+  Component,
+  ElementRef,
+  Input,
+  OnInit,
+  ViewChild,
+  ChangeDetectionStrategy,
+} from '@angular/core';
+import { IonIcon } from '@ionic/angular';
 import { addIcons } from 'ionicons';
 import { chevronForwardOutline } from 'ionicons/icons';
 import { hexToRgb } from '../../shared/color.utils';
@@ -11,6 +18,7 @@ import { CachedSrcDirective } from '../../shared/cache/cached-src.directive';
   selector: 'app-news',
   templateUrl: './news.component.html',
   styleUrls: ['./news.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [IonIcon, CachedSrcDirective],
 })
 export class NewsComponent implements OnInit {

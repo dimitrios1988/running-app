@@ -1,4 +1,11 @@
-import { Component, inject, ViewChild, OnDestroy, effect } from '@angular/core';
+import {
+  Component,
+  inject,
+  ViewChild,
+  OnDestroy,
+  effect,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import {
   IonHeader,
   IonContent,
@@ -14,7 +21,7 @@ import {
   IonCardSubtitle,
   IonNote,
   IonIcon,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 import { TranslatePipe } from '@ngx-translate/core';
 import { Router } from '@angular/router';
 import { NewsService } from '../news.service';
@@ -37,6 +44,7 @@ import { CachedBackgroundDirective } from '../../../shared/cache/cached-backgrou
   templateUrl: './news.list.component.html',
   styleUrls: ['./news.list.component.scss'],
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     IonHeader,
     IonContent,

@@ -5,8 +5,9 @@ import {
   Input,
   OnInit,
   ViewChild,
+  ChangeDetectionStrategy,
 } from '@angular/core';
-import { IonIcon } from '@ionic/angular/standalone';
+import { IonIcon } from '@ionic/angular';
 import { addIcons } from 'ionicons';
 import { chevronForwardOutline } from 'ionicons/icons';
 import { hexToRgb } from '../../../shared/color.utils';
@@ -18,6 +19,7 @@ import { CachedSrcDirective } from '../../../shared/cache/cached-src.directive';
   imports: [IonIcon, CachedSrcDirective],
   selector: 'app-info-child',
   templateUrl: './info-child.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./info-child.component.scss'],
 })
 export class InfoChildComponent implements OnInit {

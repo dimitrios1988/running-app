@@ -7,7 +7,9 @@
 >
   @if (infoChildElementModel?.backgroundImage) {
     <img
-      [appCachedSrc]="infoChildElementModel?.backgroundImage"
+      [appCachedSrc]="
+        $safeNavigationMigration(infoChildElementModel?.backgroundImage)
+      "
       alt=""
       class="background-image"
     />

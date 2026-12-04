@@ -5,6 +5,7 @@ import {
   OnDestroy,
   ViewChild,
   ElementRef,
+  ChangeDetectionStrategy,
 } from '@angular/core';
 import {
   IonButtons,
@@ -15,7 +16,7 @@ import {
   IonContent,
   IonRefresher,
   IonRefresherContent,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 import { addIcons } from 'ionicons';
 import { chevronDownCircleOutline, settingsOutline } from 'ionicons/icons';
 import { PageElementComponent } from '../shared/page.element/page.element.component';
@@ -49,6 +50,7 @@ import { CachedSrcDirective } from '../shared/cache/cached-src.directive';
     CachedSrcDirective,
   ],
   templateUrl: './home.page.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./home.page.scss'],
 })
 export class HomePage implements OnDestroy {

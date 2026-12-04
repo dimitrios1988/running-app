@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 
 import {
   IonButton,
@@ -10,7 +10,7 @@ import {
   IonList,
   IonTitle,
   IonToolbar,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 import {
   ReactiveFormsModule,
   FormBuilder,
@@ -51,6 +51,7 @@ function wholeNumber(
   ],
   selector: 'app-login',
   templateUrl: './login.page.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./login.page.scss'],
 })
 export class LoginPage {

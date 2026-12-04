@@ -5,6 +5,7 @@ import {
   OnDestroy,
   OnInit,
   signal,
+  ChangeDetectionStrategy,
 } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import {
@@ -16,7 +17,7 @@ import {
   IonTitle,
   IonSpinner,
   IonIcon,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 import { addIcons } from 'ionicons';
 import { alertCircleOutline } from 'ionicons/icons';
 import { NewsService } from '../news.service';
@@ -32,6 +33,7 @@ import { CachedSrcDirective } from '../../../shared/cache/cached-src.directive';
   templateUrl: './news.viewer.component.html',
   styleUrls: ['./news.viewer.component.scss'],
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     IonTitle,
     IonBackButton,

@@ -3,7 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import {
   ModalController,
   provideIonicAngular,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 import { provideTranslateService } from '@ngx-translate/core';
 import { EMPTY, Observable, of, Subject, throwError } from 'rxjs';
 import { ImageCacheService } from '../../shared/cache/image-cache.service';

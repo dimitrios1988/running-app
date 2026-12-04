@@ -1,4 +1,4 @@
-import { Component, signal } from '@angular/core';
+import { Component, signal, ChangeDetectionStrategy } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { SelfieOverlayGestureDirective } from './selfie-overlay-gesture.directive';
 import {
@@ -9,6 +9,7 @@ import {
 @Component({
   standalone: true,
   imports: [SelfieOverlayGestureDirective],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <div style="position: relative; width: 300px; height: 400px">
       <div

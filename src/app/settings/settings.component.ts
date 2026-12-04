@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import {
   IonItem,
   IonList,
@@ -13,7 +13,7 @@ import {
   IonListHeader,
   IonLabel,
   IonIcon,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 import { addIcons } from 'ionicons';
 import {
   languageOutline,
@@ -26,13 +26,14 @@ import { SettingsService } from './settings.service';
 import { AppConfigurationService } from '../app.configuration.service';
 import { ToastService } from '../shared/services/toast.service';
 import { CacheStorageService } from '../shared/cache/cache-storage.service';
-import { IonButton } from '@ionic/angular/standalone';
+import { IonButton } from '@ionic/angular';
 
 @Component({
   selector: 'app-settings',
   templateUrl: './settings.component.html',
   styleUrls: ['./settings.component.scss'],
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     IonContent,
     IonBackButton,

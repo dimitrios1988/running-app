@@ -9,7 +9,7 @@
 #   npx browserslist
 
 Chrome >=107
-ChromeAndroid >=60
+ChromeAndroid >=89
 Firefox >=106
 Edge >=107
 Safari >=16.1

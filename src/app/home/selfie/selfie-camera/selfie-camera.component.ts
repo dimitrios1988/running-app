@@ -9,6 +9,7 @@ import {
   inject,
   signal,
   viewChild,
+  ChangeDetectionStrategy,
 } from '@angular/core';
 import { App } from '@capacitor/app';
 import { Capacitor, PluginListenerHandle } from '@capacitor/core';
@@ -23,7 +24,7 @@ import {
   IonTitle,
   IonToolbar,
   ModalController,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { addIcons } from 'ionicons';
 import {
@@ -97,6 +98,7 @@ interface ActiveOverlayView {
   ],
   // Component-scoped so every object URL it created is revoked when the modal
   // is destroyed.
+  changeDetection: ChangeDetectionStrategy.Eager,
   providers: [SelfieOverlayLoader],
 })
 export class SelfieCameraComponent implements AfterViewInit, OnDestroy {
