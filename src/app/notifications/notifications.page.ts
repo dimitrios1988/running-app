@@ -68,7 +68,6 @@ import { SettingsService } from '../settings/settings.service';
 export class NotificationsPage implements OnDestroy {
   @ViewChild(CdkVirtualScrollViewport) viewport?: CdkVirtualScrollViewport;
 
-  private atTop = true;
   private settingsService = inject(SettingsService);
   private myRaceService = inject(MyRaceService);
   private notificationsService: NotificationsService =
@@ -140,16 +139,6 @@ export class NotificationsPage implements OnDestroy {
       next: complete,
       error: complete,
     });
-  }
-
-  onScroll() {
-    if (!this.viewport) return;
-    const offset = this.viewport?.measureScrollOffset('top');
-    this.atTop = offset! <= 115;
-  }
-
-  isAtTop() {
-    return this.atTop;
   }
 
   openNotification(notification: INotification) {

@@ -7,12 +7,9 @@
   </ion-toolbar>
 </ion-header>
 
-<ion-content class="virtual-wrapper">
-  <ion-refresher
-    slot="fixed"
-    [disabled]="!isAtTop()"
-    (ionRefresh)="doRefresh($event)"
-  >
+<!-- The viewport, not ion-content, does the scrolling. -->
+<ion-content [scrollY]="false" class="virtual-wrapper">
+  <ion-refresher slot="fixed" (ionRefresh)="doRefresh($event)">
     <ion-refresher-content
       pullingText="{{ 'NEWS_LIST.PULLING_TEXT' | translate }}"
       pullingIcon="chevron-down-circle-outline"
@@ -21,19 +18,26 @@
     />
   </ion-refresher>
 
-  @if (isLoading()) {
-    <!-- first load: skeletons rather than a flash of the empty state -->
-    <div class="news-skeleton-wrapper" aria-hidden="true">
-      @for (i of [1, 2, 3]; track i) {
-        <div class="news-list-item app-skeleton"></div>
-      }
-    </div>
-  } @else if (newsListItems().length > 0) {
-    <cdk-virtual-scroll-viewport
-      class="scroll-viewport"
-      itemSize="300"
-      (scrolledIndexChange)="onScroll()"
-    >
+  <!--
+    ion-content-scroll-host makes the refresher watch this viewport, so a pull
+    only refreshes when the list is at its top. Without it the refresher reads
+    ion-content's scroll position, which is always 0 here, so dragging back up
+    the list would start a refresh. The refresher looks the host up once, when
+    it connects, so the viewport is always rendered and the skeletons and the
+    empty state live inside it.
+  -->
+  <cdk-virtual-scroll-viewport
+    class="scroll-viewport ion-content-scroll-host"
+    itemSize="300"
+  >
+    @if (isLoading()) {
+      <!-- first load: skeletons rather than a flash of the empty state -->
+      <div class="news-skeleton-wrapper" aria-hidden="true">
+        @for (i of [1, 2, 3]; track i) {
+          <div class="news-list-item app-skeleton"></div>
+        }
+      </div>
+    } @else if (newsListItems().length > 0) {
       <ion-card
         *cdkVirtualFor="let item of newsListItems(); trackBy: trackById"
         class="news-list-item"
@@ -55,12 +59,12 @@
           }}</ion-card-subtitle>
         </ion-card-header>
       </ion-card>
-    </cdk-virtual-scroll-viewport>
-  } @else {
-    <div class="app-empty">
-      <ion-icon name="newspaper-outline" aria-hidden="true"></ion-icon>
-      <p class="app-empty-title">{{ "NEWS_LIST.NO_NEWS" | translate }}</p>
-      <p class="app-empty-text">{{ "NEWS_LIST.NO_NEWS_HINT" | translate }}</p>
-    </div>
-  }
+    } @else {
+      <div class="app-empty">
+        <ion-icon name="newspaper-outline" aria-hidden="true"></ion-icon>
+        <p class="app-empty-title">{{ "NEWS_LIST.NO_NEWS" | translate }}</p>
+        <p class="app-empty-text">{{ "NEWS_LIST.NO_NEWS_HINT" | translate }}</p>
+      </div>
+    }
+  </cdk-virtual-scroll-viewport>
 </ion-content>
