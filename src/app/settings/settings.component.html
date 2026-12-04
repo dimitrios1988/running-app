@@ -59,7 +59,7 @@
         <ion-button
           slot="end"
           fill="clear"
-          [disabled]="clearingCache"
+          [disabled]="clearingCache()"
           (click)="clearCache()"
           >{{ "SETTINGS.CLEAR" | translate }}</ion-button
         >

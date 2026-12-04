@@ -4,7 +4,6 @@ import {
   Input,
   OnChanges,
   SimpleChanges,
-  ChangeDetectionStrategy,
 } from '@angular/core';
 import { LinkElementModel } from '../../shared/page.element/page.element.model';
 import { Browser } from '@capacitor/browser';
@@ -19,7 +18,6 @@ import { CachedSrcDirective } from '../../shared/cache/cached-src.directive';
   templateUrl: './link.component.html',
   styleUrls: ['./link.component.scss'],
   standalone: true,
-  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [IonIcon, CachedSrcDirective],
 })
 export class LinkComponent implements OnChanges {

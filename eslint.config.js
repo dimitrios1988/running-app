@@ -30,10 +30,6 @@ module.exports = defineConfig([
           style: 'camelCase',
         },
       ],
-      // New in angular-eslint 22's recommended set. The Angular 22 update pinned
-      // every component to ChangeDetectionStrategy.Eager to keep Angular 21
-      // behaviour; moving components to OnPush is separate work.
-      '@angular-eslint/prefer-on-push-component-change-detection': 'off',
       'no-restricted-imports': [
         'error',
         {

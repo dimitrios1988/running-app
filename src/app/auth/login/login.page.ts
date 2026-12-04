@@ -1,4 +1,4 @@
-import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { Component } from '@angular/core';
 
 import {
   IonButton,
@@ -51,7 +51,6 @@ function wholeNumber(
   ],
   selector: 'app-login',
   templateUrl: './login.page.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./login.page.scss'],
 })
 export class LoginPage {

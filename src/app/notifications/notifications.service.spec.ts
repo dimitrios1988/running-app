@@ -12,6 +12,7 @@ import { AUTH_CREDENTIALS } from '../secrets';
 import { SettingsService } from '../settings/settings.service';
 import { HTTP_CACHE } from '../shared/cache/http-cache.context';
 import { ToastService } from '../shared/services/toast.service';
+import { INotification } from './notification.interface';
 import { NotificationsService } from './notifications.service';
 
 const NOTIFICATIONS_API = new URL(
@@ -26,6 +27,18 @@ const UNAVAILABLE = { status: 503, statusText: 'Service Unavailable' };
 /** A request that goes past the HTTP cache, as a forced refresh does. */
 function skipsCache(req: HttpRequest<unknown>): boolean {
   return req.context.get(HTTP_CACHE)?.refresh === true;
+}
+
+/** One row as the notifications endpoint returns it. */
+function notificationRow(id: number) {
+  return {
+    '0(notification)': {
+      id,
+      title: `Title ${id}`,
+      content: `Message ${id}`,
+      published_at: 0,
+    },
+  };
 }
 
 describe('NotificationsService', () => {
@@ -123,5 +136,27 @@ describe('NotificationsService', () => {
 
     expect(refresh.cancelled).toBeFalse();
     refresh.flush([]);
+  });
+
+  it('applies read state before emitting and stores what it emitted', async () => {
+    spyOn(service, 'getReadNotifications').and.resolveTo([1]);
+    // The store is read inside the subscriber, at the moment of emission.
+    const emitted = new Promise<{
+      list: INotification[];
+      store: INotification[];
+    }>((resolve) =>
+      service
+        .getNotifications('en', EVENT_ID)
+        .subscribe((list) =>
+          resolve({ list, store: service.notifications$() }),
+        ),
+    );
+    httpMock
+      .expectOne((r) => r.url === NOTIFICATIONS_API)
+      .flush([notificationRow(1), notificationRow(2)]);
+
+    const { list, store } = await emitted;
+    expect(list.map((n) => n.isRead)).toEqual([true, false]);
+    expect(store).toBe(list);
   });
 });

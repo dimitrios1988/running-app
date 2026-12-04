@@ -6,6 +6,8 @@ import {
   tap,
   catchError,
   throwError,
+  switchMap,
+  from,
 } from 'rxjs';
 import { INotification } from './notification.interface';
 import { HttpClient } from '@angular/common/http';
@@ -27,6 +29,7 @@ export class NotificationsService {
   private backgroundRefreshSub: Subscription = Subscription.EMPTY;
   private readonly toastService = inject(ToastService);
   private readonly translateService = inject(TranslateService);
+  private readonly settingsService = inject(SettingsService);
   private readonly notificationsApi = new URL(
     `/api/${AUTH_CREDENTIALS.app_name}/notifications/v1`,
     AUTH_CREDENTIALS.app_url,
@@ -34,7 +37,7 @@ export class NotificationsService {
   private readonly http = inject(HttpClient);
   private readonly myRaceService = inject(MyRaceService);
   public readonly notifications$ = this._notifications.asReadonly();
-  constructor(private settingsService: SettingsService) {
+  constructor() {
     effect(() => {
       const language = this.settingsService.selectedLanguage$();
       const eventId = this.myRaceService.runner$()?.event.id;
@@ -114,16 +117,22 @@ export class NotificationsService {
           };
         });
       }),
-      tap((notifications) => {
-        this.getReadNotifications().then((readIds) => {
-          notifications.forEach((notification) => {
-            if (readIds.includes(notification.id)) {
-              notification.isRead = true;
-            }
-          });
-          this._notifications.set(notifications);
-        });
-      }),
+      // Read state comes from Preferences. Apply it before anyone sees the
+      // list, as new objects: an OnPush view only re-renders for new
+      // references, so flipping isRead on objects already emitted would leave
+      // their unread dots on screen.
+      switchMap((notifications) =>
+        from(this.getReadNotifications()).pipe(
+          map((readIds) =>
+            notifications.map((notification) =>
+              readIds.includes(notification.id)
+                ? { ...notification, isRead: true }
+                : notification,
+            ),
+          ),
+        ),
+      ),
+      tap((notifications) => this._notifications.set(notifications)),
     );
   }
 
