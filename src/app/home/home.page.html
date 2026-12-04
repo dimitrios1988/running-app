@@ -1,41 +1,41 @@
 <ion-header>
   <ion-toolbar
-    [style.--main-image-width]="headerElementModel?.mainImageWidth ?? '0px'"
+    [style.--background]="headerBackground()"
+    [style.--main-image-width]="headerElementModel()?.mainImageWidth ?? '0px'"
     [style.--secondary-image-width]="
-      headerElementModel?.secondaryImageWidth ?? '0px'
+      headerElementModel()?.secondaryImageWidth ?? '0px'
     "
     class="homepage-toolbar"
-    #homepageToolbar
   >
     <!-- Centered main image if no secondary image -->
-    @if ( (headerElementModel?.secondaryImage?.trim() === '' ||
-    $safeNavigationMigration(headerElementModel?.secondaryImage) === null) &&
-    headerElementModel?.mainImagePosition === 'center' ) {
+    @if ( (headerElementModel()?.secondaryImage?.trim() === '' ||
+    $safeNavigationMigration(headerElementModel()?.secondaryImage) === null) &&
+    headerElementModel()?.mainImagePosition === 'center' ) {
     <div class="center-header-image">
       <img
-        [appCachedSrc]="$safeNavigationMigration(headerElementModel?.mainImage)"
+        [appCachedSrc]="$safeNavigationMigration(headerElementModel()?.mainImage)"
         alt=""
         class="main-image"
         loading="lazy"
       />
     </div>
-    } @else { @if (headerElementModel?.mainImage?.trim()) {
+    } @else { @if (headerElementModel()?.mainImage?.trim()) {
     <img
-      [appCachedSrc]="$safeNavigationMigration(headerElementModel?.mainImage)"
+      [appCachedSrc]="$safeNavigationMigration(headerElementModel()?.mainImage)"
       alt=""
       class="main-image"
       [slot]="
-            headerElementModel?.mainImagePosition === 'left'
+            headerElementModel()?.mainImagePosition === 'left'
               ? 'start'
-              : headerElementModel?.mainImagePosition === 'right'
+              : headerElementModel()?.mainImagePosition === 'right'
               ? 'end'
               : 'primary'
           "
       loading="lazy"
     />
-    } @if (headerElementModel?.secondaryImage?.trim()) {
+    } @if (headerElementModel()?.secondaryImage?.trim()) {
     <img
-      [appCachedSrc]="$safeNavigationMigration(headerElementModel?.secondaryImage)"
+      [appCachedSrc]="$safeNavigationMigration(headerElementModel()?.secondaryImage)"
       alt=""
       class="secondary-image"
       slot="secondary"
@@ -64,7 +64,7 @@
     ></ion-refresher-content>
   </ion-refresher>
   <div class="element-container">
-    @if (pageElementModels && pageElementModels.length > 0) {
+    @if (pageElementModels().length > 0) {
     <!--
         Tracked by position, not identity: map() re-runs on every emission, and
         under stale-while-revalidate there are two of them. Identity tracking
@@ -72,9 +72,9 @@
         moment the revalidation landed. The list is a deterministic sort of the
         same payload, so the index is stable across those emissions.
       -->
-    @for (el of pageElementModels; track el) {
+    @for (el of pageElementModels(); track el) {
     <app-page-element [element]="el"></app-page-element>
-    } } @else if (isLoading) {
+    } } @else if (isLoading()) {
     <div class="app-skeleton app-skeleton-card" aria-hidden="true"></div>
     <div class="app-skeleton app-skeleton-card" aria-hidden="true"></div>
     <div class="app-skeleton app-skeleton-card" aria-hidden="true"></div>
