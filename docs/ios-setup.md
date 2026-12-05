@@ -78,39 +78,40 @@ Upload the `.p8`, enter the Key ID, Team ID, and the client's bundle ID
 > the Gradle build log is generic Capacitor scaffolding and does not apply to
 > this app.
 
-## 4. Add the Notification Service Extension target (Xcode, one-time)
+## 4. Notification Service Extension target (already in the project)
 
-The extension's source files are already committed at
-`ios/App/OneSignalNotificationServiceExtension/`. They just need a target to
-belong to, which must be created in Xcode.
+There is nothing to do in Xcode: `ios/App/App.xcodeproj` already contains the
+`OneSignalNotificationServiceExtension` target. It was written into
+`project.pbxproj` by hand, the way Xcode would have added it, so a Mac is not
+needed:
 
-Do this once, on the base project: run `npm run client:reset` first so the
-project carries the base identifiers from the table above, and commit the
-result in that state. From then on `scripts/build-client.js` renames the
-extension together with the app for every client: it rewrites each bundle ID
-that starts with the app's, keeping the
-`.OneSignalNotificationServiceExtension` suffix, and keeps the extension's
-version and build number equal to the app's.
+- Its files are the committed ones in
+  `ios/App/OneSignalNotificationServiceExtension/`: `NotificationService.swift`,
+  `Info.plist` and the entitlements file with the App Group.
+- The `App` target builds it and embeds it (Embed Foundation Extensions).
+- Its minimum deployment target is iOS 15.0, like the app's.
+- It links **OneSignalExtension** from a package reference to
+  `https://github.com/OneSignal/OneSignal-XCFramework` in the Xcode project.
 
-1. Open `ios/App/App.xcodeproj`.
-2. File → New → Target → **Notification Service Extension**.
-3. Product Name: `OneSignalNotificationServiceExtension`. Language: Swift.
-   Set the embed target to `App`. **Do not activate the scheme** when prompted.
-4. Set the new target's **Minimum Deployment** to iOS 15.0 to match the app.
-5. Xcode generates its own `NotificationService.swift` and `Info.plist`.
-   Delete both, then add the committed files from
-   `ios/App/OneSignalNotificationServiceExtension/` to the target instead
-   (File → Add Files, with only the extension target checked).
-6. Target → Build Settings → Code Signing Entitlements →
-   `OneSignalNotificationServiceExtension/OneSignalNotificationServiceExtension.entitlements`.
-7. Target → General → Frameworks and Libraries → add **OneSignalExtension**
-   (from the `OneSignal-XCFramework` package already resolved via
-   `ios/App/CapApp-SPM`).
-8. Both targets → Signing & Capabilities → confirm **App Groups** is present and
-   `group.gr.weallrun.runningapp.onesignal` is ticked.
+That package reference has the same URL and version range (up to next major
+from 5.2.0) as the `Package.swift` of `@onesignal/capacitor-plugin`. SwiftPM
+therefore resolves one copy for both the app and the extension. If an upgrade
+of the plugin moves to a new major version of OneSignal-XCFramework, change
+`minimumVersion` in `project.pbxproj` to match, or package resolution fails.
+
+The project is committed with the base identifiers from the table above.
+`scripts/build-client.js` renames the extension together with the app for
+every client. It rewrites each bundle ID that starts with the app's and keeps
+the `.OneSignalNotificationServiceExtension` suffix. It also keeps the
+extension's version and build number equal to the app's.
+
+Each client needs the extension's App ID and the App Group from section 1
+(steps 5 and 6) before its first iOS build.
 
 Verify: send a OneSignal test push with an image attached. If the image renders,
-the extension is wired correctly. If only text appears, re-check steps 6–8.
+the extension works. If only text appears, check that the extension's App ID
+has App Groups enabled and that `group.<appId>.onesignal` is assigned to both
+App IDs.
 
 ## 5. Signing
 
@@ -153,8 +154,9 @@ sync fixes it automatically — but a build that skips sync will fail at package
 resolution.
 
 The signing step fetches profiles for the client's bundle ID and for IDs that
-extend it, so once the extension target from section 4 exists, its App ID from
-section 1 must be registered too or signing fails for that target.
+extend it. The project contains the extension target (section 4), so the
+extension's App ID from section 1 must be registered too, with App Groups, or
+signing fails for that target.
 
 ## 7. Before shipping to TestFlight or the App Store
 
