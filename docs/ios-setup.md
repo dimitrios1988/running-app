@@ -1,14 +1,32 @@
 # iOS Setup — Running App
 
-Everything in this repo that can be configured from Windows already is. This
-document covers the steps that require an Apple Developer account and a Mac (or
-a cloud Mac such as Codemagic).
+This guide covers the setup an iOS build needs outside this repository: the
+Apple Developer portal, App Store Connect, OneSignal and Codemagic. None of it
+needs a Mac. Codemagic builds, signs and uploads the app, and the Xcode project
+in this repository already contains everything else.
+
+## Order of work
+
+Once for the team:
+
+- the paid Apple Developer Program membership (below)
+- the APNs key (section 2)
+- the signing credentials for Codemagic (section 5)
+
+For each client:
+
+- the App IDs and the App Group (section 1)
+- the OneSignal app (section 3)
+- the Codemagic variable group and the App Store Connect app record (section 6)
+
+Then run the client's iOS workflow in Codemagic and test the build through
+TestFlight (section 7).
 
 ## Identifiers used throughout
 
 The app is white-label: every client is a separate app with its own
 identifiers, all derived from `appId` in `clients/<client>/config.json` (see
-the [README](../README.md)). **Sections 1 and 3 are repeated for each client.**
+the [README](../README.md)).
 
 | Thing | Value for a client | In the committed Xcode project |
 | --- | --- | --- |
@@ -46,7 +64,11 @@ Apple Developer portal → Certificates, Identifiers & Profiles → Identifiers.
    `<appId>.OneSignalNotificationServiceExtension`, with App
    Groups enabled. It does *not* need Push Notifications.
 6. Identifiers → App Groups → register `group.<appId>.onesignal`,
-   then assign it to both App IDs above.
+   then assign it to both App IDs above (in each App ID, next to App Groups).
+
+If you change an App ID's capabilities or App Group after its provisioning
+profiles exist, Apple invalidates those profiles. Delete them under Profiles;
+the next Codemagic build creates new ones.
 
 ## 2. Create the APNs Auth Key
 
@@ -58,7 +80,8 @@ Download the `.p8` — **Apple allows this exactly once**. Record alongside it:
 - your **Team ID** (Membership page)
 
 One APNs key works for every app on the team and for both sandbox and
-production, so this is a one-time step.
+production, so this is a one-time step. It is not the App Store Connect API
+key from section 5, although both are `.p8` files.
 
 ## 3. Configure OneSignal (per client)
 
@@ -113,29 +136,84 @@ the extension works. If only text appears, check that the extension's App ID
 has App Groups enabled and that `group.<appId>.onesignal` is assigned to both
 App IDs.
 
-## 5. Signing
+## 5. Signing credentials for Codemagic (once)
+
+You don't create a certificate or provisioning profiles in the portal.
+Codemagic creates them through the App Store Connect API: the distribution
+certificate on the first iOS build, and a profile for each bundle ID when it
+first needs one. It needs two things from you. The same values work for every
+client on the team.
+
+### App Store Connect API key
+
+1. App Store Connect → Users and Access → Integrations → App Store Connect API.
+   The first time, the Account Holder has to request access on that page.
+2. Team Keys → **+** → a name such as `Codemagic`, access **App Manager** →
+   Generate.
+3. Download the key (`AuthKey_<Key ID>.p8`). **Apple allows this only once.**
+4. Note the **Issuer ID** (above the list of keys) and the key's **Key ID**.
+
+These are three of the Codemagic variables:
+
+| Variable | Value |
+| --- | --- |
+| `APP_STORE_CONNECT_ISSUER_ID` | the Issuer ID |
+| `APP_STORE_CONNECT_KEY_IDENTIFIER` | the Key ID |
+| `APP_STORE_CONNECT_PRIVATE_KEY` | the whole contents of the `.p8` file |
+
+### Certificate private key
+
+Generate an RSA key in PowerShell, and press Enter twice when it asks for a
+passphrase (the key must have none):
+
+```powershell
+ssh-keygen -t rsa -b 2048 -m PEM -f "$HOME\ios_distribution_private_key"
+```
+
+In Git Bash the same can be done without the prompts:
+`ssh-keygen -t rsa -b 2048 -m PEM -f ~/ios_distribution_private_key -q -N ""`.
+Don't use that line in Windows PowerShell: it drops the empty `""`, and
+ssh-keygen stops with `option requires an argument -- N`.
+
+Either way, the key is written to `ios_distribution_private_key` in your user
+folder, outside the repository. Its whole contents, from
+`-----BEGIN RSA PRIVATE KEY-----` to `-----END RSA PRIVATE KEY-----`, are the
+value of `CERTIFICATE_PRIVATE_KEY`. The `.pub` file next to it is not needed.
+
+The first iOS build creates a distribution certificate for this key, and later
+builds find and reuse it.
+
+- Use the same key for every client. With a different key per client, each
+  client's first build creates another certificate, and Apple allows only a few
+  distribution certificates per team.
+- Back up the key file, for example in a password manager. Without it,
+  Codemagic cannot use the certificate and tries to create a new one.
+
+### In Xcode (only with a Mac)
 
 `project.pbxproj` uses `CODE_SIGN_STYLE = Automatic` with no `DEVELOPMENT_TEAM`
 set. On the first Xcode open, select the team under Signing & Capabilities for
-both targets; Xcode writes `DEVELOPMENT_TEAM` into the project.
+both targets; Xcode writes `DEVELOPMENT_TEAM` into the project. Codemagic needs
+none of this: the workflow applies its own profiles with
+`xcode-project use-profiles`.
 
-On Codemagic none of that is needed: the workflow fetches (or creates) the
-distribution certificate and provisioning profiles for the client's bundle IDs
-and applies them to the project with `xcode-project use-profiles`.
-
-## 6. Codemagic
+## 6. Codemagic (per client)
 
 `codemagic.yaml` has an iOS workflow per client. It runs
 `node scripts/build-client.js --platform ios`, which brands the project for
 `CLIENT_NAME`, builds the web app and runs `npx cap sync ios`, then signs,
-archives and uploads the IPA to App Store Connect, where TestFlight offers it
-to internal testers. The build number is one above the highest one already in
-App Store Connect. The variables it needs come from the client's environment
-variable group in Codemagic (listed in the [README](../README.md#codemagic)):
+archives and uploads the IPA to App Store Connect. The build number is one
+above the highest one already in App Store Connect. The workflow never submits
+a build for App Store review; that stays a manual step in App Store Connect.
 
-- `APP_STORE_CONNECT_ISSUER_ID`, `APP_STORE_CONNECT_KEY_IDENTIFIER`,
-  `APP_STORE_CONNECT_PRIVATE_KEY`, `CERTIFICATE_PRIVATE_KEY` for signing, the
-  build-number lookup and the upload; the API key needs the **App Manager** role
+### Variable group
+
+Create the client's environment variable group in Codemagic, named as in the
+client's workflow (for example `segas_athina_half_marathon`), with every value
+marked Secret. The [README](../README.md#variables) lists all of them; iOS
+uses:
+
+- the four signing values from section 5, the same in every client's group
 - `AUTH_USERNAME`, `AUTH_PASSWORD` for the app's API login; **the build fails
   without them**, because they are compiled into the gitignored
   `src/app/secrets.ts`
@@ -143,30 +221,58 @@ variable group in Codemagic (listed in the [README](../README.md#codemagic)):
 The API URL and the OneSignal App ID are not secrets and live in the client's
 `config.json`.
 
-The upload needs the client's app record to exist in App Store Connect (My
-Apps → New App, with the bundle ID from section 1). The workflow never submits
-a build for App Store review; that stays a manual step in App Store Connect.
+### App record in App Store Connect
 
-The `cap sync ios` step matters for a second reason: it regenerates
-`ios/App/CapApp-SPM/Package.swift`. The committed copy was generated on
-Windows and contains backslash paths that SwiftPM on macOS cannot resolve. The
-sync fixes it automatically — but a build that skips sync will fail at package
-resolution.
+The upload needs the client's app to exist in App Store Connect: Apps → **+** →
+New App, platform iOS, the client's `<appId>` as the bundle ID (not the
+extension's), and any unique SKU (the bundle ID works).
+
+### Running the build
+
+Start the client's iOS workflow in Codemagic and choose the branch. Builds
+only start by hand.
 
 The signing step fetches profiles for the client's bundle ID and for IDs that
 extend it. The project contains the extension target (section 4), so the
 extension's App ID from section 1 must be registered too, with App Groups, or
 signing fails for that target.
 
-## 7. Before shipping to TestFlight or the App Store
+`build-client.js` must keep running before the signing step: through
+`npx cap sync ios` it writes files the Xcode project needs but git ignores,
+such as the web build in `ios/App/App/public`, `capacitor.config.json` and
+`config.xml`.
 
-Change `aps-environment` in `ios/App/App/App.entitlements` from `development` to
-`production`. Development tokens are rejected by the production APNs gateway,
-which manifests as "notification sent" in OneSignal but nothing on the device.
+### If the first build fails
+
+| The log says | Fix |
+| --- | --- |
+| `No profiles for '<appId>.OneSignalNotificationServiceExtension' were found` | Register the extension's App ID (section 1, step 5). |
+| A profile `doesn't support the App Groups capability` or `doesn't include the com.apple.security.application-groups entitlement` | Assign the App Group to that App ID (section 1, step 6) and delete the App ID's old profiles under Profiles. |
+| `You already have a current Distribution certificate or a pending certificate request` | The team has the maximum number of distribution certificates. Revoke one you no longer use under Certificates, then run the build again. |
+| `Provided value is not a valid PEM encoded private key` | Paste the whole key file, including the `BEGIN` and `END` lines: the `.p8` file for `APP_STORE_CONNECT_PRIVATE_KEY`, the file from section 5 for `CERTIFICATE_PRIVATE_KEY`. |
+| `Could not find an app with bundle id <appId>`, then the upload fails | Create the app record (above). |
+| `Missing package product 'OneSignalExtension'`, or package resolution fails | See the version note in section 4. |
+
+## 7. TestFlight
+
+- **Export compliance.** In TestFlight, a new build shows *Missing Compliance*
+  until the encryption question is answered in App Store Connect, and testers
+  can't install it before then. If the app uses no encryption other than
+  exempt kinds such as HTTPS, you can declare that once by adding
+  `ITSAppUsesNonExemptEncryption` = `NO` to `ios/App/App/Info.plist`.
+  App Store Connect then stops asking.
+- **Internal testers.** In TestFlight, create an internal testing group and add
+  the testers; they need access to the team in App Store Connect. They install
+  the builds with the TestFlight app.
+- **Push environment: nothing to change.** `ios/App/App/App.entitlements` keeps
+  `aps-environment` set to `development`. Xcode sets this entitlement from the
+  provisioning profile when it signs. A development profile gives `development`.
+  An App Store profile, which every Codemagic build uses, gives `production`.
+  So TestFlight and App Store installs register for production push.
 
 ## Verification checklist
 
-Once a build is on a device:
+Once a build is installed from TestFlight:
 
 - [ ] App launches without crashing (proves the entitlements are valid).
 - [ ] Settings → Notifications → Enabled ⇒ system permission prompt appears once.
