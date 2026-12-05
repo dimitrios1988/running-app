@@ -226,8 +226,8 @@ Create one environment variable group per client (named in the workflow, e.g.
 | `CM_KEYSTORE` | Android upload keystore, base64-encoded (`base64 -i upload.jks`, or in PowerShell `[Convert]::ToBase64String([IO.File]::ReadAllBytes('upload.jks'))`) |
 | `CM_KEYSTORE_PASSWORD`, `CM_KEY_ALIAS`, `CM_KEY_PASSWORD` | Keystore details |
 | `GOOGLE_PLAY_SERVICE_ACCOUNT_CREDENTIALS` | JSON key of the Google Play service account: used to read the latest version code and to upload |
-| `APP_STORE_CONNECT_ISSUER_ID`, `APP_STORE_CONNECT_KEY_IDENTIFIER`, `APP_STORE_CONNECT_PRIVATE_KEY` | App Store Connect API key (the `.p8` contents), role App Manager: used for signing, the latest build number and the upload |
-| `CERTIFICATE_PRIVATE_KEY` | RSA private key used for the iOS distribution certificate |
+| `APP_STORE_CONNECT_ISSUER_ID`, `APP_STORE_CONNECT_KEY_IDENTIFIER`, `APP_STORE_CONNECT_PRIVATE_KEY` | App Store Connect API key (the `.p8` contents), role App Manager: used for signing, the latest build number and the upload. How to create it: [docs/ios-setup.md](docs/ios-setup.md), section 5 |
+| `CERTIFICATE_PRIVATE_KEY` | RSA private key used for the iOS distribution certificate; the same key for every client. How to generate it: [docs/ios-setup.md](docs/ios-setup.md), section 5 |
 | `AUTH_USERNAME`, `AUTH_PASSWORD` | API credentials compiled into the app |
 
 Optional: `AUTH_APP_URL`, `AUTH_APP_NAME` and `ONESIGNAL_APP_ID` override the
